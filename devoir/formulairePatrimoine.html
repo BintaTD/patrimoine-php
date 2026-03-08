@@ -1,0 +1,73 @@
+<?php
+if ($idP!='') {$action="index.php?action={$cible}&idP={$idP}";}
+else {$action="index.php?action={$cible}";}
+$corps =<<<EOT
+  <form method="post" action="{$action}" name="form_user" enctype="multipart/form-data">
+  <table>
+      <tr>
+        <td><label> Nom</label></td>
+        <td><input type="text" name="nom" size="" value="{$nom}"></td>
+        <td class="w3-text-red">{$erreur["nom"]}</td>
+      </tr>
+
+      <tr>
+        <td><label> Genre</label></td>
+        <td>
+          <select name="genre">
+           
+            <option value="danse"  <?= $genre == 'danse' ? 'selected' : ''?>>Danse</option>
+            <option value="musique" <?= $genre == 'musique'? 'selected' : ''?>> Musique</option>
+            <option value="artisanat" <?= $genre == 'artisanat'? 'selected' : ''?>> Artisanat</option>
+            <option value="costume" <?= $genre == 'costume'? 'selected' : ''?>> Costume</option>
+          </select>
+        </td>
+        
+      </tr>
+
+      <tr>
+        <td><label> Region</label></td>
+        <td>
+          <select name="region">
+            
+            <option value="Basse-Guinée"  {if $region=='Basse-Guinée'} selected {/if}> Basse-Guinée</option>
+            <option value="Moyenne-Guinée" {if $region=='Moyenne-Guinée'}selected{/if}> Moyenne-Guinée</option>
+            <option value="Haute-Guinée" {if $region=='Haute-Guinée'} selected{/if}> Haute-Guinée</option>
+            <option value="Guinée-Forestière" {if $region=='Guinée-Forestière'} selected{/if}> Guinée-Forestière</option>
+          </select>
+        </td>
+        
+      </tr>
+
+      <tr>
+        <td><label> Ethnie</label></td>
+        <td><input type="text" name="ethnie" size=""  value="{$ethnie}"></td>
+        <td class="w3-text-red">{$erreur["ethnie"]}</td>
+      </tr>
+
+      <tr>
+        <td><label> Description</label></td>
+        <td> <textarea name="presentation" rows="8" cols="50"> {$presentation} </textarea> </td>
+        <td class="w3-text-red">{$erreur["presentation"]}</td>
+        </tr>
+
+      <tr>
+        <td><label> Date</label></td>
+        <td><input type="text" name="dateN" size=""  placeholder="jj-mm-aaaa" value="{$dateN}"></td>
+        <td class="w3-text-red">{$erreur["dateN"]}</td>
+      </tr>
+
+      <tr>
+        <td><label> image</label></td>
+        <td><input type="file" name="imageP" size=""  accept="images/*"></td>
+        
+      </tr>
+
+      <tr>
+        <td><input type="submit" name="user_valider" value="Valider" size="" ></td>
+        <td></td>
+        <td></td>
+      </tr>
+    </table>
+  </form>
+EOT;
+?>
