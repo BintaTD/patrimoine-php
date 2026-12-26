@@ -43,6 +43,26 @@ function connecter(): ?PDO
     }
 }
 
+// Enregistrement d'une image téléversée : type vérifié côté serveur,
+// nom de fichier régénéré (aucun nom fourni par l'utilisateur n'est conservé).
+function enregistrerImage(array $fichier): ?string {
+    if (($fichier['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
+        return null;
+    }
+    $types = [
+        'image/jpeg' => 'jpg',
+        'image/png'  => 'png',
+        'image/gif'  => 'gif',
+        'image/webp' => 'webp',
+    ];
+    $mime = mime_content_type($fichier['tmp_name']);
+    if (!isset($types[$mime])) {
+        return null;
+    }
+    $chemin = 'images/' . bin2hex(random_bytes(16)) . '.' . $types[$mime];
+    return move_uploaded_file($fichier['tmp_name'], $chemin) ? $chemin : null;
+}
+
 class Patrimoine
 {
     // A créer
@@ -97,7 +117,7 @@ class Patrimoine
                 }
                 return $resultat;
             }
-            catch(PDOExeption $e){
+            catch(PDOException $e){
                 error_log("Erreur lors de l'enregistrement: " . $e->getMessage());
                 return false;
             }

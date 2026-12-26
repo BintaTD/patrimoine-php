@@ -1,6 +1,11 @@
 <?php
 
 include('donnees.php');
+
+// Échappement systématique des données affichées (protection XSS)
+function e($valeur): string {
+    return htmlspecialchars((string) $valeur, ENT_QUOTES, 'UTF-8');
+}
 $nom = "";
 $genre= "";
 $region= "";
@@ -40,20 +45,19 @@ switch ($action) {
             $tab=$query->fetchAll();
             foreach ($tab as $patrimoine){
                
-                $corps.= "<div class='grid-container' > <span> <u><b> $patrimoine->idP </b></u></span> ";
-                $corps.= "<span>  $patrimoine->nom  </span>";
-                $corps.= "<span> $patrimoine->genre </span>";
-                $corps.= "<span> $patrimoine->region </span>";
-                $corps.= "<span> $patrimoine->ethnie </span>";
-               
-                $corps.= "<span> $patrimoine->dateN </span> ";
-                $corps.= "<span><a href='index.php?action=modifier&idP=" .$patrimoine->idP . "'>
+                $corps.= "<div class='grid-container' > <span> <u><b>" . (int) $patrimoine->idP . "</b></u></span> ";
+                $corps.= "<span>" . e($patrimoine->nom) . "</span>";
+                $corps.= "<span>" . e($patrimoine->genre) . "</span>";
+                $corps.= "<span>" . e($patrimoine->region) . "</span>";
+                $corps.= "<span>" . e($patrimoine->ethnie) . "</span>";
+                $corps.= "<span>" . e($patrimoine->dateN) . "</span> ";
+                $corps.= "<span><a href='index.php?action=modifier&idP=" .(int) $patrimoine->idP . "'>
                 <span class='glyphicon glyphicon-pencil'></span>
                 </a>  
-                <a href='index.php?action=supprimer&idP=" .$patrimoine->idP. "'>
+                <a href='index.php?action=supprimer&idP=" .(int) $patrimoine->idP. "'>
                 <span class='glyphicon glyphicon-trash'></span>
                 </a>
-                <a href='index.php?action=details&idP=" .$patrimoine->idP . "'>
+                <a href='index.php?action=details&idP=" .(int) $patrimoine->idP . "'>
                 <span class='glyphicon glyphicon-book'></span>
                 </a> 
                 </span></div>";
@@ -74,9 +78,9 @@ switch ($action) {
         $connection =connecter();
         $idP = key_exists('idP',$_POST)? $_POST['idP']: null;
 
-        $corps="<h1>Suppression du patrimoine ".$idP."</h1>" ;
+        $corps="<h1>Suppression du patrimoine ".(int) $idP."</h1>" ;
         
-        $patrimoine = new Patrimoine($idP,'','','','','','','');
+        $patrimoine = new Patrimoine((int) $idP,'','','','','','','');
         if($patrimoine->supprimer()){
             $zonePrincipale="<h1>Patrimoine supprimée avec succès </h1>";
         }
@@ -95,27 +99,12 @@ switch ($action) {
         $ethnie = key_exists('ethnie',$_POST)? $_POST['ethnie']: null;
         $presentation= key_exists('presentation',$_POST)? $_POST['presentation']: null;
         $dateN = key_exists('dateN',$_POST)? $_POST['dateN']: null;
-        if(isset($_FILES['imageP']) && $_FILES['imageP']['error'] == 0) {
-            $dossier="images/";
-            $fichierTemp=$_FILES["imageP"]["tmp_name"];
-            $nomFichier= basename($_FILES["imageP"]["name"]);
-            $chemin=$dossier . $nomFichier;
-            if(move_uploaded_file($fichierTemp , $chemin)) {
-                $img= $chemin;
-                
-            }
-            else {
-                $img=null;
-            }
-        }
-        else{
-            $img=null;
-        }
+        $img = isset($_FILES['imageP']) ? enregistrerImage($_FILES['imageP']) : null;
 
-        $patrimoine = new Patrimoine($idP, $nom, $genre, $region, $ethnie, $presentation, $dateN,$img);
+        $patrimoine = new Patrimoine((int) $idP, (string) $nom, (string) $genre, (string) $region, (string) $ethnie, (string) $presentation, (string) $dateN, (string) $img);
 
-        $corps="<h1>Mise à jour du patrimoine ".$idP."</h1>" ;
-        $corps.= '<h2>'.$idP.' '.$nom.' '.$dateN.'</h2>';
+        $corps="<h1>Mise à jour du patrimoine ".(int) $idP."</h1>" ;
+        $corps.= '<h2>'.(int) $idP.' '.e($nom).' '.e($dateN).'</h2>';
         if($patrimoine->modifier()){
             $zonePrincipale=$corps ;
         }
@@ -170,22 +159,7 @@ switch ($action) {
             $ethnie = isset($_POST['ethnie']) ? trim($_POST['ethnie']) : "";
             $presentation = isset($_POST['presentation']) ? trim($_POST['presentation']) : "";
             
-            if(isset($_FILES['imageP']) && $_FILES['imageP']['error'] == 0) {
-                $dossier="images/";
-                $fichierTemp=$_FILES["imageP"]["tmp_name"];
-                $nomFichier= basename($_FILES["imageP"]["name"]);
-                $chemin=$dossier . $nomFichier;
-                if(move_uploaded_file($fichierTemp , $chemin)) {
-                    $img= $chemin;
-                    
-                }
-                else {
-                    $img=null;
-                }
-            }
-            else{
-                $img=null;
-            }
+            $img = isset($_FILES['imageP']) ? enregistrerImage($_FILES['imageP']) : null;
             
             // Vérification des champs
             if (empty($nom)) {
@@ -219,9 +193,9 @@ switch ($action) {
                 
                 
 
-                $patrimoine = new Patrimoine(0, $nom,$genre, $region, $ethnie, $presentation, $dateN,$img);
+                $patrimoine = new Patrimoine(0, $nom,$genre, $region, $ethnie, $presentation, $dateN,(string) $img);
                 if($patrimoine->enregistrer()){
-                    $corps = "Insertion de : ". $nom . " crée le " . $dateN ."<br/>";
+                    $corps = "Insertion de : ". e($nom) . " crée le " . e($dateN) ."<br/>";
                 
                     $zonePrincipale = $corps;
                 }
@@ -251,23 +225,23 @@ switch ($action) {
         $patrimoine = $stmt->fetch(PDO::FETCH_ASSOC);  
         if($patrimoine){
             $corps = "<div class='grid-detail'>";
-            $corps .= "<h1>Détails du patrimoine: ". $patrimoine["nom"]."</h1>";
+            $corps .= "<h1>Détails du patrimoine: ". e($patrimoine["nom"])."</h1>";
             $corps .= "<div class='grid-img'>";
             if(!empty($patrimoine["imageP"])){
-                $corps .= "<img src='". htmlspecialchars($patrimoine["imageP"]) . "'alt ='" . htmlspecialchars($patrimoine["nom"]) . "'>";
+                $corps .= "<img src='". e($patrimoine["imageP"]) . "'alt ='" . e($patrimoine["nom"]) . "'>";
             }
             $corps .= "</div>";
 
             $corps .= "<section class='detail-section'>";
             $corps .= "<h2>Description</h2>";
-            $corps .= "<div class='description-content'>".$patrimoine["presentation"]."</div>";
+            $corps .= "<div class='description-content'>".e($patrimoine["presentation"])."</div>";
             $corps .= "</section>";
 
             $corps .= "<section class='detail-section'>";
             
-            $corps.= "<p> Le patrimoine <strong>" . htmlspecialchars($patrimoine["nom"])."</strong> est un élémént culturel de type <strong>". htmlspecialchars($patrimoine["genre"])."</strong>, originaire
-                        de la <strong>" . htmlspecialchars($patrimoine["region"]). "</strong>. Il est associé à l'ethnie <strong>" . htmlspecialchars($patrimoine["ethnie"]) . "</strong> et a été crée le <strong>"
-                        . htmlspecialchars($patrimoine["dateN"])."</strong>. </p>";
+            $corps.= "<p> Le patrimoine <strong>" . e($patrimoine["nom"])."</strong> est un élémént culturel de type <strong>". e($patrimoine["genre"])."</strong>, originaire
+                        de la <strong>" . e($patrimoine["region"]). "</strong>. Il est associé à l'ethnie <strong>" . e($patrimoine["ethnie"]) . "</strong> et a été crée le <strong>"
+                        . e($patrimoine["dateN"])."</strong>. </p>";
             
             
             $corps .= "</section>";
@@ -285,7 +259,6 @@ switch ($action) {
             $corps = "<section class='propos-section'>";
             $corps .= "<h2>Information étudiante : </h2>";
             $corps .= "<ul>";
-            $corps .= "<li><strong>Numéro étudiant</strong> : 22310439</li>";
             $corps .= "<li><strong>Nom</strong> : Diallo</li>";
             $corps .= "<li><strong>Prénom</strong> : Fatoumata Binta</li>";
             $corps .= "<li><strong>Groupe TP</strong> : 2B</li>";
@@ -313,7 +286,7 @@ switch ($action) {
         $connection =connecter();
         $tab = '<form action="index.php?action=delete" method="post">
                 <input type="hidden" name="type" value="' . 'confirmdelete' . '"/>
-                <input type="hidden" name="idP" value="' . $idP. '"/>
+                <input type="hidden" name="idP" value="' . (int) $idP. '"/>
     
                  <p>Etes vous sûr de vouloir supprimer cette patrimoine  ?</p>
                 <p>

@@ -1,6 +1,7 @@
 <?php
-if ($idP!='') {$action="index.php?action={$cible}&idP={$idP}";}
+if ($idP!='') {$action="index.php?action={$cible}&idP=".(int) $idP;}
 else {$action="index.php?action={$cible}";}
+$nom = e($nom); $ethnie = e($ethnie); $presentation = e($presentation); $dateN = e($dateN);
 $corps =<<<EOT
   <form method="post" action="{$action}" name="form_user" enctype="multipart/form-data">
   <table>
